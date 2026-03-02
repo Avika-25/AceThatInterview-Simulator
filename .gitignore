@@ -1,0 +1,23 @@
+# Python / environment
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+
+# Logs and temp files
+*.log
+temp_audio.mp3
+last_openai_response.mp3
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.vscode/
+.idea/

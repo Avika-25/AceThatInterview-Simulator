@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AceThatInterview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://webgazer.cs.brown.edu/webgazer.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #3f37c9;
+            --danger: #f72585;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 3fr 2fr; /* Controls, Video, Logs */
+            gap: 1.5rem;
+            grid-template-areas: 
+                "controls video logs";
+            align-items: start;
+            min-height: calc(100vh - 200px);
+        }
+        
+        .dashboard.feedback-active {
+            grid-template-columns: 1fr 2fr 2fr;
+            grid-template-areas: 
+                "video video video"
+                "transcript feedback logs";
+            gap: 1.5rem;
+        }
+        
+        .video-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 1.5rem;
+            grid-area: video;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .controls-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 1.5rem;
+            grid-area: controls;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .logs-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 1.5rem;
+            grid-area: logs;
+        }
+        
+        .video-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+            max-width: 720px;
+        }
+        
+        #interview-video {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: var(--dark);
+            display: block;
+            transform: scaleX(-1);
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            width: 100%;
+        }
+        
+        button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        button i {
+            font-size: 1.2rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover:not(:disabled) {
+            background-color: #e5177e;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #3830b8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .status-inactive {
+            background-color: var(--light-gray);
+            color: var(--gray);
+        }
+        
+        .status-active {
+            background-color: #e6f7ff;
+            color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 1.5rem;
+            height: 100%;
+        }
+        
+        .panel-title {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        #logs, #transcript {
+            height: 300px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) var(--light-gray);
+            margin-bottom: 1rem;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        #logs::-webkit-scrollbar,
+        #transcript::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #logs::-webkit-scrollbar-track,
+        #transcript::-webkit-scrollbar-track {
+            background: var(--light-gray);
+            border-radius: 3px;
+        }
+        
+        #logs::-webkit-scrollbar-thumb,
+        #transcript::-webkit-scrollbar-thumb {
+            background-color: var(--primary);
+            border-radius: 3px;
+        }
+        
+        #log-content, #transcript-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .log-entry {
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background-color: var(--light);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .log-entry:hover {
+            transform: translateX(5px);
+        }
+        
+        .log-entry.warning {
+            border-left-color: var(--warning);
+            background-color: #fff9e6;
+        }
+        
+        .log-entry.error {
+            border-left-color: var(--danger);
+            background-color: #ffebee;
+        }
+        
+        .log-entry.success {
+            border-left-color: var(--success);
+            background-color: #e6f7ff;
+        }
+        
+        .log-time {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+        }
+        
+        .transcript-entry {
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background-color: var(--light);
+        }
+        
+        .transcript-user {
+            border-left: 4px solid var(--primary);
+            background-color: #e6f7ff;
+        }
+        
+        .transcript-assistant {
+            border-left: 4px solid var(--success);
+            background-color: #e6f7ff;
+        }
+        
+        .response-section {
+            margin-top: 1.5rem;
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        #response-audio {
+            display: none; /* Hidden as no controls are needed */
+        }
+        
+        #replay-response-btn {
+            width: auto;
+            padding: 0.5rem 1rem;
+        }
+        
+        .feedback-panel {
+            grid-area: feedback;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .transcript-panel {
+            grid-area: transcript;
+        }
+        
+        .gaze-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #ff3b30;
+            color: white;
+            padding: 15px 25px;
+            border: 2px solid #cc2e26;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            font-size: 18px;
+            font-weight: 600;
+            animation: pulseAlert 2s infinite;
+            display: none;
+        }
+        
+        .tracking-lost-alert {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background-color: #ff3b30;
+            color: white;
+            padding: 15px 25px;
+            border: 2px solid #cc2e26;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            font-size: 18px;
+            font-weight: 600;
+            animation: pulseAlert 2s infinite;
+            display: none;
+        }
+        
+        @keyframes pulseAlert {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .gaze-dot {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: rgba(255, 0, 0, 0.7);
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+        }
+        
+        #gaze-debug {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .calibration-point {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: red;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+            z-index: 9999;
+            cursor: pointer;
+            box-shadow: 0 0 10px white;
+            transition: transform 0.2s ease;
+        }
+        
+        .calibration-point.clicked {
+            animation: pulse-point 0.3s ease;
+        }
+        
+        @keyframes pulse-point {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.5); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        #calibration-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1001;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+        
+        #calibration-instructions {
+            margin-bottom: 20px;
+            text-align: center;
+            max-width: 80%;
+        }
+        
+        #calibration-progress {
+            margin-top: 20px;
+            width: 80%;
+            max-width: 400px;
+        }
+        
+        /* PDF Report Styles */
+        .pdf-report {
+            font-family: 'Poppins', sans-serif;
+            color: #212529;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+        
+        .pdf-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #4361ee;
+        }
+        
+        .pdf-header h1 {
+            font-size: 28px;
+            color: #4361ee;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .pdf-header p {
+            font-size: 14px;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        .pdf-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .pdf-section h2 {
+            font-size: 20px;
+            color: #4361ee;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .pdf-section h3 {
+            font-size: 16px;
+            color: #3f37c9;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .pdf-section p {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .pdf-section li {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .pdf-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 15px;
+            font-size: 12px;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .transcript-entry {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .transcript-user {
+            background-color: #e6f7ff;
+            border-left: 5px solid #4361ee;
+        }
+        
+        .transcript-assistant {
+            background-color: #e6f7ff;
+            border-left: 5px solid #4cc9f0;
+        }
+        
+        .transcript-role {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .warning-box {
+            background-color: #fff9e6;
+            border-left: 5px solid #f8961e;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .metrics-box {
+            background-color: #ffffff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .metrics-box p {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .segments-box {
+            margin-top: 15px;
+        }
+        
+        .segments-box h3 {
+            font-size: 16px;
+            color: #4361ee;
+            margin-bottom: 10px;
+        }
+        
+        .segments-box ul {
+            list-style-type: disc;
+            margin-left: 25px;
+            font-size: 14px;
+        }
+        
+        .segments-box li {
+            margin-bottom: 8px;
+        }
+        
+        .recommendations-box {
+            background-color: #e6f7ff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .recommendations-box h3 {
+            font-size: 16px;
+            color: #4361ee;
+            margin-bottom: 10px;
+        }
+        
+        /* Download Feedback Button */
+        .download-feedback-btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0 auto;
+        }
+        
+        .download-feedback-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .download-feedback-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            grid-column: 1 / -1;
+        }
+        
+        /* Loading Indicator Styles */
+        #loading-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1002;
+            display: none;
+        }
+        
+        .loader {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #4361ee;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #loading-indicator p {
+            color: white;
+            margin-top: 20px;
+            font-size: 1.2rem;
+        }
+        
+        /* Hide Elements by Default */
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                grid-template-areas: 
+                    "video"
+                    "controls"
+                    "logs";
+            }
+            
+            .dashboard.feedback-active {
+                grid-template-columns: 1fr;
+                grid-template-areas: 
+                    "video"
+                    "transcript"
+                    "feedback"
+                    "logs";
+            }
+            
+            .video-section, .controls-section, .logs-section {
+                width: 100%;
+            }
+            
+            .video-container {
+                max-width: 100%;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            button {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .download-feedback-btn {
+                padding: 0.75rem 1.5rem;
+                font-size: 1rem;
+            }
+            
+            .video-section, .controls-section, .logs-section {
+                padding: 1rem;
+            }
+            
+            #replay-response-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+        .container{
+            max-width: 1900px;
+        }
+
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AceThatInterview</h1>
+            <p class="subtitle">Ace It Before You Face It!</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="controls-section">
+                <div class="panel-title">
+                    <i class="fas fa-cog"></i>
+                    Controls
+                </div>
+                <div class="controls">
+                    <button id="start-video-btn" class="btn-primary">
+                        <i class="fas fa-video"></i>
+                        Start Webcam
+                    </button>
+                    <button id="start-interview-btn" class="btn-secondary">
+                        <i class="fas fa-play"></i>
+                        Start Interview
+                    </button>
+                    <button id="stop-interview-btn" class="btn-secondary" disabled>
+                        <i class="fas fa-stop"></i>
+                        Stop Interview
+                    </button>
+                    <button id="record-btn" class="btn-primary">
+                        <i class="fas fa-microphone"></i>
+                        Start Recording
+                    </button>
+                    <button id="check-calibration-btn" class="btn-secondary">
+                        <i class="fas fa-crosshairs"></i>
+                        Check Calibration
+                    </button>
+                </div>
+            </div>
+            
+            <div class="video-section">
+                <div class="status-indicator status-inactive" id="proctoring-status">
+                    <i class="fas fa-circle"></i>
+                    <span>Session: Inactive</span>
+                </div>
+                
+                <div class="video-container">
+                    <video id="interview-video" autoplay playsinline muted></video>
+                </div>
+                
+                <div class="response-section">
+                    <div class="panel-title">
+                        <i class="fas fa-robot"></i>
+                        Interviewer's Response
+                    </div>
+                    <audio id="response-audio" autoplay></audio>
+                    <button id="replay-response-btn" class="btn-primary hidden">
+                        <i class="fas fa-redo"></i>
+                        Replay Response
+                    </button>
+                </div>
+            </div>
+            
+            <div class="logs-section">
+                <div class="panel-title">
+                    <i class="fas fa-clipboard-list"></i>
+                    Activity Logs
+                </div>
+                <div id="logs">
+                    <div id="log-content"></div>
+                </div>
+            </div>
+            
+            <!-- Conversation Transcript Panel (Hidden by Default) -->
+            <div class="panel transcript-panel hidden" id="transcript-panel">
+                <div class="panel-title">
+                    <i class="fas fa-comments"></i>
+                    Conversation Transcript
+                </div>
+                <div id="transcript">
+                    <div id="transcript-content"></div>
+                </div>
+            </div>
+            
+            <!-- Interview Feedback Panel (Hidden by Default) -->
+            <div class="panel feedback-panel hidden" id="feedback-panel">
+                <div class="panel-title">
+                    <i class="fas fa-chart-line"></i>
+                    Interview Feedback
+                </div>
+                <div id="feedback-content"></div>
+            </div>
+        </div>
+        
+        <div id="gaze-alert" class="gaze-alert">
+            <i class="fas fa-eye"></i> Please keep your gaze on the screen
+        </div>
+        <div id="tracking-lost-alert" class="tracking-lost-alert">
+            <i class="fas fa-camera"></i> Eye tracking lost. Please recalibrate within 25 seconds, or the interview will stop automatically.
+        </div>
+        <div id="gaze-dot" class="gaze-dot"></div>
+        <div id="calibration-container">
+            <div id="calibration-instructions">
+                <h3>Eye Tracking Calibration</h3>
+                <p>Look at the red dot for 1-2 seconds, then click it.</p>
+            </div>
+            <div class="calibration-point" id="calibration-point"></div>
+            <progress id="calibration-progress" value="0" max="9"></progress>
+        </div>
+    </div>
+
+    <script>
+    // DOM Elements
+    const videoElement = document.getElementById('interview-video');
+    const startVideoBtn = document.getElementById('start-video-btn');
+    const startInterviewBtn = document.getElementById('start-interview-btn');
+    const stopInterviewBtn = document.getElementById('stop-interview-btn');
+    const recordBtn = document.getElementById('record-btn');
+    const responseAudio = document.getElementById('response-audio');
+    const replayResponseBtn = document.getElementById('replay-response-btn');
+    const proctoringStatus = document.getElementById('proctoring-status');
+    const logContent = document.getElementById('log-content');
+    const transcriptContent = document.getElementById('transcript-content');
+    const feedbackContent = document.getElementById('feedback-content');
+    const gazeAlert = document.getElementById('gaze-alert');
+    const trackingLostAlert = document.getElementById('tracking-lost-alert');
+
+    // State Variables
+    let videoStream = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isInterviewStarted = false;
+    let isRecording = false;
+    let transcriptRefreshInterval = null;
+
+    // Gaze tracking variables
+    const LOOKING_AWAY_THRESHOLD = 3; // seconds
+    const GAZE_LOST_THRESHOLD = 25; // seconds
+    const GAZE_SAMPLE_RATE = 500; // ms
+    const GAZE_SEND_BATCH_SIZE = 20;
+    const GAZE_STALL_TIMEOUT = 10000; // 10 seconds
+
+    let gazeData = [];
+    let lookingAwaySince = null;
+    let isCalibrated = false;
+    let gazeSendInterval;
+    let isWebGazerInitialized = false;
+    let calibrationPoints = [];
+    let currentCalibrationPoint = 0;
+    let lastGazeUpdate = null;
+    let lookingAwayCount = 0;
+    let lookingOnScreenCount = 0;
+    let hasStallAlerted = false;
+    let gazeMinX = Infinity;
+    let gazeMaxX = -Infinity;
+    let gazeMinY = Infinity;
+    let gazeMaxY = -Infinity;
+    let gazeLostTimeout = null;
+
+    // Logging Function
+    function log(message, type = 'info') {
+        const logEntry = document.createElement('div');
+        logEntry.className = `log-entry ${type}`;
+        logEntry.innerHTML = `<span class="log-time">[${new Date().toLocaleTimeString()}]</span> ${message}`;
+        logContent.appendChild(logEntry);
+        logContent.scrollTop = logContent.scrollHeight;
+        console.log(`[${type.toUpperCase()}] ${message}`);
+    }
+
+    // Clean Markdown and LaTeX from text
+    function cleanText(text) {
+        if (!text || typeof text !== 'string') return text;
+        text = text.replace(/#{1,6}\s*/g, '');
+        text = text.replace(/(\*\*|__)(.*?)\1/g, '$2');
+        text = text.replace(/(\*|_)(.*?)\1/g, '$2');
+        text = text.replace(/^\s*[-*]\s/gm, '');
+        text = text.replace(/\$\\mathbf\{(.*?)\}\$/g, '$1');
+        text = text.replace(/\\%/g, '%');
+        text = text.replace(/\n\s*\n/g, '\n').trim();
+        return text;
+    }
+
+    // Load Transcript
+    async function loadTranscript() {
+        try {
+            const response = await fetch('http://localhost:8000/get_transcript');
+            if (!response.ok) throw new Error('Failed to fetch transcript');
+            const messages = await response.json();
+            transcriptContent.innerHTML = '';
+
+            messages.forEach(msg => {
+                if (msg.role === 'system') return;
+                const entry = document.createElement('div');
+                entry.className = `transcript-entry ${msg.role === 'user' ? 'transcript-user' : 'transcript-assistant'}`;
+                entry.innerHTML = `<span class="transcript-role">${msg.role === 'user' ? 'You: ' : 'Interviewer: '}</span> ${cleanText(msg.content)}`;
+                transcriptContent.appendChild(entry);
+            });
+
+            transcriptContent.scrollTop = transcriptContent.scrollHeight;
+        } catch (error) {
+            log(`Error loading transcript: ${error.message}`, 'error');
+        }
+    }
+
+    // Stop Webcam
+    function stopWebcam() {
+        if (videoStream) {
+            videoStream.getTracks().forEach(track => track.stop());
+            videoElement.srcObject = null;
+            startVideoBtn.disabled = false;
+            log('Webcam stopped', 'info');
+
+            if (gazeSendInterval) clearInterval(gazeSendInterval);
+            if (typeof webgazer !== 'undefined') {
+                webgazer.end();
+                isWebGazerInitialized = false;
+            }
+            
+            document.getElementById('gaze-dot').style.display = 'none';
+            document.getElementById('gaze-alert').style.display = 'none';
+            document.getElementById('tracking-lost-alert').style.display = 'none';
+            lastGazeUpdate = null;
+            lookingAwayCount = 0;
+            lookingOnScreenCount = 0;
+            hasStallAlerted = false;
+            gazeMinX = Infinity;
+            gazeMaxX = -Infinity;
+            gazeMinY = Infinity;
+            gazeMaxY = -Infinity;
+            if (gazeLostTimeout) clearTimeout(gazeLostTimeout);
+            videoStream = null;
+        }
+    }
+
+    // Start Webcam
+    startVideoBtn.addEventListener('click', async () => {
+        try {
+            videoStream = await navigator.mediaDevices.getUserMedia({ 
+                video: { width: 1280, height: 720, facingMode: 'user', frameRate: { ideal: 30 } }, 
+                audio: true 
+            });
+            videoElement.srcObject = videoStream;
+            startVideoBtn.disabled = true;
+            log('Webcam started successfully', 'success');
+
+            setTimeout(() => {
+                try {
+                    initGazeTracking();
+                    startCalibration();
+                } catch (e) {
+                    log(`Failed to initialize eye tracking: ${e.message}`, 'error');
+                }
+            }, 2000);
+        } catch (error) {
+            log(`Webcam error: ${error.message}`, 'error');
+            alert('Could not access webcam. Please check permissions.');
+        }
+    });
+
+    // Start Interview
+    startInterviewBtn.addEventListener('click', async () => {
+        if (!videoStream) {
+            alert('Please start webcam first');
+            return;
+        }
+        if (!isCalibrated) {
+            alert('Please complete eye tracking calibration first');
+            return;
+        }
+
+        try {
+            const response = await fetch('http://localhost:8000/start_interview', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const data = await response.json();
+
+            if (response.ok && data.status === "success") {
+                isInterviewStarted = true;
+                startInterviewBtn.disabled = true;
+                stopInterviewBtn.disabled = false;
+                proctoringStatus.className = 'status-indicator status-active';
+                proctoringStatus.innerHTML = '<i class="fas fa-circle"></i><span>Session: Active</span>';
+                transcriptRefreshInterval = setInterval(loadTranscript, 2000);
+                log('Interview started successfully', 'success');
+                log(`Screen resolution: ${window.innerWidth}x${window.innerHeight}`, 'info');
+                hasStallAlerted = false;
+            } else {
+                throw new Error(data.message || 'Failed to start interview');
+            }
+        } catch (error) {
+            log(`Interview start error: ${error.message}`, 'error');
+            alert('Could not start interview. Please try again.');
+        }
+    });
+
+    // Audio Recording
+    recordBtn.addEventListener('click', () => {
+        if (!isInterviewStarted) {
+            alert('Please start the interview first');
+            return;
+        }
+        if (!isRecording) startRecording();
+        else stopRecording();
+    });
+
+    function startRecording() {
+        if (!videoStream) {
+            alert('Please start webcam first');
+            return;
+        }
+
+        audioChunks = [];
+        const audioStream = new MediaStream(videoStream.getAudioTracks());
+        mediaRecorder = new MediaRecorder(audioStream);
+
+        mediaRecorder.ondataavailable = (event) => audioChunks.push(event.data);
+        mediaRecorder.onstop = sendAudioToServer;
+        mediaRecorder.start();
+
+        isRecording = true;
+        recordBtn.innerHTML = '<i class="fas fa-microphone-slash"></i> Stop Recording';
+        recordBtn.classList.add('btn-danger');
+        recordBtn.classList.remove('btn-primary');
+        log('Audio recording started', 'info');
+    }
+
+    function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+            isRecording = false;
+            recordBtn.innerHTML = '<i class="fas fa-microphone"></i> Start Recording';
+            recordBtn.classList.add('btn-primary');
+            recordBtn.classList.remove('btn-danger');
+            log('Audio recording stopped', 'info');
+        }
+    }
+
+    async function sendAudioToServer() {
+        if (audioChunks.length === 0) {
+            log('No audio recorded', 'warning');
+            return;
+        }
+
+        try {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+            const formData = new FormData();
+            formData.append('file', audioBlob, 'interview_recording.wav');
+
+            const response = await fetch('http://localhost:8000/talk', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) throw new Error('Server responded with an error');
+
+            const responseBlob = await response.blob();
+            const audioUrl = URL.createObjectURL(responseBlob);
+            responseAudio.src = audioUrl;
+            replayResponseBtn.classList.remove('hidden');
+            log('Received AI response and playing automatically', 'success');
+            loadTranscript();
+        } catch (error) {
+            log(`Audio processing error: ${error.message}`, 'error');
+            alert('Failed to process your audio. Please try again.');
+        }
+    }
+
+    // Replay Response
+    replayResponseBtn.addEventListener('click', () => {
+        if (responseAudio.src) {
+            responseAudio.currentTime = 0;
+            responseAudio.play();
+            log('Replaying interviewer response', 'info');
+        } else {
+            log('No response available to replay', 'warning');
+        }
+    });
+
+    // Initialize WebGazer
+    function initGazeTracking(attempts = 3) {
+        if (attempts <= 0) {
+            log('Failed to initialize WebGazer after multiple attempts. Eye tracking disabled.', 'error');
+            document.getElementById('check-calibration-btn').disabled = true;
+            return;
+        }
+
+        if (typeof webgazer === 'undefined') {
+            log('WebGazer not loaded yet. Retrying...', 'warning');
+            setTimeout(() => initGazeTracking(attempts - 1), 1000);
+            return;
+        }
+
+        if (!videoStream) {
+            log('Webcam must be started before eye tracking', 'warning');
+            return;
+        }
+
+        log('Setting up eye tracking...', 'info');
+
+        try {
+            webgazer
+                .showVideoPreview(false)
+                .showPredictionPoints(false)
+                .applyKalmanFilter(true)
+                .setGazeListener((data, elapsedTime) => {
+                    if (data && isInterviewStarted) processGazeData(data);
+                })
+                .setRegression('ridge')
+                .setTracker('TFFacemesh')
+                .begin()
+                .then(() => {
+                    isWebGazerInitialized = true;
+                    log('Eye tracking initialized successfully with TFFacemesh tracker', 'success');
+                    lastGazeUpdate = Date.now();
+                })
+                .catch(error => {
+                    log(`Eye tracking initialization failed: ${error.message}`, 'error');
+                    handleWebGazerError(error);
+                    setTimeout(() => initGazeTracking(attempts - 1), 2000);
+                });
+        } catch (error) {
+            log(`Unexpected error during eye tracking setup: ${error.message}`, 'error');
+            setTimeout(() => initGazeTracking(attempts - 1), 2000);
+        }
+    }
+
+    // Calibration Process
+    function startCalibration() {
+        if (!isWebGazerInitialized) {
+            log('WebGazer not fully initialized. Initializing now...', 'warning');
+            initGazeTracking();
+            setTimeout(startCalibration, 2000);
+            return;
+        }
+
+        log('Starting calibration process...', 'info');
+
+        const calibrationContainer = document.getElementById('calibration-container');
+        const point = document.getElementById('calibration-point');
+        const progress = document.getElementById('calibration-progress');
+
+        calibrationPoints = generateCalibrationPoints();
+        currentCalibrationPoint = 0;
+
+        progress.value = currentCalibrationPoint;
+        progress.max = calibrationPoints.length;
+
+        calibrationContainer.style.display = 'flex';
+        point.style.display = 'block';
+        webgazer.showVideoPreview(true);
+
+        updateCalibrationUI(currentCalibrationPoint, calibrationPoints.length);
+        setPointPosition(point, calibrationPoints[0]);
+
+        point.onclick = null;
+        point.removeEventListener('click', handleCalibrationClick);
+        point.addEventListener('click', handleCalibrationClick);
+    }
+
+    function handleCalibrationClick(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('Calibration point clicked at', calibrationPoints[currentCalibrationPoint]);
+
+        const point = document.getElementById('calibration-point');
+        point.classList.add('clicked');
+        point.style.backgroundColor = 'green';
+
+        setTimeout(() => {
+            point.classList.remove('clicked');
+            currentCalibrationPoint++;
+            document.getElementById('calibration-progress').value = currentCalibrationPoint;
+
+            if (currentCalibrationPoint < calibrationPoints.length) {
+                updateCalibrationUI(currentCalibrationPoint, calibrationPoints.length);
+                point.style.backgroundColor = 'red';
+                setPointPosition(point, calibrationPoints[currentCalibrationPoint]);
+            } else {
+                document.getElementById('calibration-container').style.display = 'none';
+                point.style.display = 'none';
+                webgazer.showVideoPreview(false);
+                try {
+                    webgazer.saveDataAcrossSessions(true);
+                    isCalibrated = true;
+                    log('Eye tracking calibration completed', 'success');
+                    startGazeDataCollection();
+                    if (gazeLostTimeout) clearTimeout(gazeLostTimeout);
+                    trackingLostAlert.style.display = 'none';
+                } catch (error) {
+                    log(`Error saving calibration data: ${error.message}`, 'error');
+                }
+            }
+        }, 2000);
+    }
+
+    function setPointPosition(point, coordinates) {
+        console.log(`Setting point at ${coordinates.x*100}%, ${coordinates.y*100}%`);
+        point.style.left = (coordinates.x * 100) + '%';
+        point.style.top = (coordinates.y * 100) + '%';
+        point.style.display = 'block';
+    }
+
+    function updateCalibrationUI(current, total) {
+        const instructions = document.getElementById('calibration-instructions');
+        const percentage = Math.round((current / total) * 100);
+        instructions.innerHTML = `
+            <h3>Eye Tracking Calibration</h3>
+            <p>Stare at the red dot for 2 seconds, then click it. Keep head still.</p>
+            <p>Progress: ${current + 1} of ${total} points (${percentage}% complete)</p>
+        `;
+    }
+
+    function generateCalibrationPoints() {
+        const points = [];
+        const rows = 5;
+        const cols = 5;
+        const padding = 0.1;
+
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < cols; j++) {
+                points.push({
+                    x: padding + j * ((1 - 2 * padding) / (cols - 1)),
+                    y: padding + i * ((1 - 2 * padding) / (rows - 1))
+                });
+            }
+        }
+        return points;
+    }
+
+    function processGazeData(data) {
+        if (!data || data.x == null || data.y == null || isNaN(data.x) || isNaN(data.y)) {
+            return;
+        }
+
+        const timestamp = Date.now() / 1000;
+        lastGazeUpdate = Date.now();
+        const gazeX = data.x;
+        const gazeY = data.y;
+        const isLookingAtScreen = isLookingAtScreenArea(gazeX, gazeY);
+
+        gazeMinX = Math.min(gazeMinX, gazeX);
+        gazeMaxX = Math.max(gazeMaxX, gazeX);
+        gazeMinY = Math.min(gazeMinY, gazeY);
+        gazeMaxY = Math.max(gazeMaxY, gazeY);
+
+        if (isLookingAtScreen) {
+            lookingOnScreenCount++;
+        } else {
+            lookingAwayCount++;
+        }
+
+        updateLookingAwayStatus(isLookingAtScreen, timestamp);
+        updateGazeDot(gazeX, gazeY, isLookingAtScreen);
+
+        gazeData.push({
+            timestamp: timestamp,
+            x: gazeX,
+            y: gazeY,
+            looking_away: !isLookingAtScreen,
+            face_detected: true
+        });
+
+        if (gazeData.length >= GAZE_SEND_BATCH_SIZE) sendGazeDataBatch();
+    }
+
+    function isLookingAtScreenArea(x, y) {
+        const minX = 0;
+        const maxX = window.innerWidth;
+        const minY = 0;
+        const maxY = window.innerHeight;
+
+        const onScreen = x >= minX && x <= maxX && y >= minY && y <= maxY;
+        return onScreen;
+    }
+
+    function updateLookingAwayStatus(isLookingAtScreen, timestamp) {
+        if (!isLookingAtScreen) {
+            if (lookingAwaySince === null) {
+                lookingAwaySince = timestamp;
+            } else if (timestamp - lookingAwaySince > LOOKING_AWAY_THRESHOLD) {
+                gazeAlert.style.display = 'block';
+                if (gazeAlert.dataset.shown !== 'true') {
+                    log('Looking away from screen for extended period', 'warning');
+                    gazeAlert.dataset.shown = 'true';
+                }
+            }
+        } else {
+            if (lookingAwaySince !== null && gazeAlert.dataset.shown === 'true') {
+                log('Resumed looking at screen', 'success');
+            }
+            lookingAwaySince = null;
+            gazeAlert.style.display = 'none';
+            gazeAlert.dataset.shown = 'false';
+        }
+    }
+
+    function updateGazeDot(x, y, isLookingAtScreen) {
+        const gazeDot = document.getElementById('gaze-dot');
+        gazeDot.style.display = 'block';
+        gazeDot.style.left = Math.max(0, Math.min(x, window.innerWidth)) + 'px';
+        gazeDot.style.top = Math.max(0, Math.min(y, window.innerHeight)) + 'px';
+        gazeDot.style.backgroundColor = isLookingAtScreen ? 'rgba(0, 255, 0, 0.7)' : 'rgba(255, 0, 0, 0.7)';
+    }
+    //This function manages the periodic collection and transmission of gaze tracking data to the backend server, including handling cases where eye tracking is lost.
+    function startGazeDataCollection() {
+        if (gazeSendInterval) clearInterval(gazeSendInterval);//Clears any previously running interval to prevent multiple intervals running simultaneously
+        gazeSendInterval = setInterval(() => {
+            if (isInterviewStarted && lastGazeUpdate && Date.now() - lastGazeUpdate > GAZE_STALL_TIMEOUT) {
+                if (!hasStallAlerted) {
+                    log('Eye tracking lost - please ensure your face is visible to the camera or fix lighting issues', 'warning');
+                    trackingLostAlert.style.display = 'block';
+                    gazeLostTimeout = setTimeout(() => {
+                        if (isInterviewStarted && !isCalibrated) {
+                            log('Eye tracking lost for 25 seconds. Stopping interview automatically.', 'warning');
+                            stopInterviewBtn.click();
+                        }
+                    }, GAZE_LOST_THRESHOLD * 1000);
+                    hasStallAlerted = true;
+                }
+                gazeData.push({
+                    timestamp: Date.now() / 1000,
+                    x: null,
+                    y: null,
+                    looking_away: true,
+                    face_detected: false
+                });
+                lookingAwayCount++;
+            } else if (hasStallAlerted && Date.now() - lastGazeUpdate <= GAZE_STALL_TIMEOUT) {
+                trackingLostAlert.style.display = 'none';
+                hasStallAlerted = false;
+                if (gazeLostTimeout) clearTimeout(gazeLostTimeout);
+            }
+            if (gazeData.length > 0) {
+                console.debug(`Sending ${gazeData.length} gaze data points to server`);
+                sendGazeDataBatch();
+            }
+        }, 5000);//Creates a new interval that runs every 5 seconds (set at bottom of function)
+    }
+
+    async function sendGazeDataBatch() {
+        //Immediately returns if there's no data to send, prevents unnecessary API calls
+        //Creates a copy of current gazeData array using spread operator
+        //Clears the main gazeData array to accept new data
+        //This ensures we don't lose new data while sending current batch
+        if (gazeData.length === 0) return;
+        const dataToSend = [...gazeData];
+        gazeData = [];
+
+        try {
+            for (const point of dataToSend) {
+                await fetch('http://localhost:8000/log_gaze_data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(point)
+                });
+            }
+        } catch (error) {
+            log(`Error sending gaze data: ${error.message}`, 'error');
+            gazeData = [...dataToSend, ...gazeData];
+        }
+    }
+
+    // Gaze Analysis Feedback
+    async function addGazeAnalysisToFeedback() {
+        try {
+            const response = await fetch('http://localhost:8000/get_gaze_analysis');
+            if (!response.ok) throw new Error('Failed to get gaze analysis');
+            const data = await response.json();
+            if (data.status !== 'success') throw new Error(data.message || 'Analysis failed');
+
+            const analysis = data.analysis;
+            const gazeSection = document.createElement('div');
+            gazeSection.classList.add('feedback-section');
+
+            const totalPoints = lookingAwayCount + lookingOnScreenCount;
+            const awayPercentage = totalPoints > 0 ? (lookingAwayCount / totalPoints) * 100 : 0;
+
+            if (analysis.is_calibration_suspect) {
+                log('Eye tracking calibration issues detected. Recalibration recommended.', 'warning');
+                gazeSection.innerHTML += `
+                    <div class="warning-box">
+                        <p><strong>Warning:</strong> Eye tracking data may be unreliable due to calibration issues (e.g., narrow gaze range: ${analysis.gaze_range_x.toFixed(0)}x${analysis.gaze_range_y.toFixed(0)} pixels or insufficient data points: ${analysis.total_points}). Please recalibrate carefully following the instructions:</p>
+                        <ul>
+                            <li>Ensure good, even lighting (no shadows).</li>
+                            <li>Position your face 50-70cm from the camera.</li>
+                            <li>Stare at each calibration point for 2 seconds before clicking.</li>
+                        </ul>
+                    </div>
+                `;
+            }
+
+            gazeSection.innerHTML += `
+                <h3>Screen Focus Analysis</h3>
+                <p>Maintaining focus on the screen is important during interviews.</p>
+                <h4>Your Performance</h4>
+                <p>Screen focus maintained: <strong>${Math.round(100 - analysis.looking_away_percentage)}%</strong></p>
+                <p>Rating: <strong>${analysis.is_calibration_suspect ? 'Unreliable (Recalibrate)' : analysis.rating}</strong></p>
+                ${analysis.looking_away_segments.length > 0 ? `
+                    <h4>Notable Periods of Lost Screen Focus</h4>
+                    <ul>
+                        ${analysis.looking_away_segments.slice(0, 5).map(seg => `
+                            <li>Duration: <strong>${seg.duration.toFixed(1)}s</strong> at ${new Date(seg.start_time * 1000).toLocaleTimeString()}</li>
+                        `).join('')}
+                        ${analysis.looking_away_segments.length > 5 ? `<li>...and ${analysis.looking_away_segments.length - 5} more instances</li>` : ''}
+                    </ul>
+                ` : '<p>Excellent screen focus throughout!</p>'}
+                <h4>Recommendations</h4>
+                ${getEyeContactRecommendations(analysis)}
+            `;
+            feedbackContent.appendChild(gazeSection);
+
+            if (analysis.is_calibration_suspect) {
+                alert('Eye tracking data may be unreliable due to calibration issues. Please recalibrate following the instructions.');
+            }
+
+            log(`Gaze range: x=[${gazeMinX.toFixed(0)}, ${gazeMaxX.toFixed(0)}], y=[${gazeMinY.toFixed(0)}, ${gazeMaxY.toFixed(0)}]`, 'debug');
+        } catch (error) {
+            log(`Error adding gaze analysis: ${error.message}`, 'error');
+            feedbackContent.innerHTML += `<h3>Screen Focus Analysis</h3><p>Unable to analyze gaze data: ${error.message}</p>`;
+        }
+    }
+
+    function getEyeContactRecommendations(analysis) {
+        if (analysis.is_calibration_suspect) {
+            return `
+                <p>Eye tracking data is unreliable. Please recalibrate:</p>
+                <ul>
+                    <li>Use bright, even lighting with no shadows.</li>
+                    <li>Center your face 50-70cm from the camera.</li>
+                    <li>Follow calibration instructions carefully.</li>
+                </ul>
+            `;
+        }
+        const awayPercentage = analysis.looking_away_percentage;
+        if (awayPercentage <= 10) {
+            return `<p>Excellent screen focus! Keep your attention on the interview content.</p>`;
+        } else if (awayPercentage <= 20) {
+            return `
+                <p>Good screen focus, but room for improvement:</p>
+                <ul>
+                    <li>Minimize distractions in your environment.</li>
+                    <li>Keep your workspace clear to stay focused.</li>
+                </ul>
+            `;
+        } else {
+            return `
+                <p>Screen focus needs improvement:</p>
+                <ul>
+                    <li>Avoid looking away from the screen for long periods.</li>
+                    <li>Remove distractions like phones or other screens.</li>
+                    <li>Position your monitor at a comfortable angle.</li>
+                </ul>
+            `;
+        }
+    }
+
+    // Handle WebGazer Errors
+    function handleWebGazerError(error) {
+        log(`Eye tracking error: ${error.message || 'Unknown error'}`, 'error');
+        if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+            log('Camera permission denied. Please allow camera access and refresh.', 'error');
+        } else if (error.name === 'NotFoundError') {
+            log('No camera detected. Please connect a webcam and refresh.', 'error');
+        } else if (error.message && error.message.includes('Face not found')) {
+            log('No face detected. Ensure your face is visible to the camera.', 'warning');
+            if (!hasStallAlerted) {
+                alert('Eye tracking cannot detect your face. Please ensure: 1) Good, even lighting (no shadows). 2) Face centered 50-70cm from camera. 3) No glare on glasses.');
+                hasStallAlerted = true;
+            }
+        }
+    }
+
+    // PDF Generation Code
+    async function generateAndDownloadPDF() {
+        document.getElementById('loading-indicator').style.display = 'flex';//Shows loading spinner during generation
+        
+        const reportContainer = document.createElement('div');//Creates hidden container to build PDF content
+        reportContainer.id = 'pdf-report-container';
+        reportContainer.className = 'pdf-report';
+        document.body.appendChild(reportContainer);
+        
+        try {
+            const transcriptContent = await getTranscriptContent();
+            const feedbackContent = await getPerformanceFeedback();
+            const gazeAnalysisContent = await getGazeAnalysisContent();
+            
+            reportContainer.innerHTML = `
+              <style>
+    .pdf-report {
+      font-size: 16px; /* Increased from likely 14px */
+    }
+    .pdf-report h2 {
+      font-size: 22px; /* Section headers */
+    }
+    .pdf-report h3 {
+      font-size: 18px; /* Sub-headers */
+    }
+  </style>
+                <div class="pdf-header">
+                    <h1>AceThatInterview</h1>
+                    <p>Interview Report - ${new Date().toLocaleDateString()}</p>
+                </div>
+                
+                <div class="pdf-section">
+                    <h2>Interview Transcript</h2>
+                    <div id="pdf-transcript">${transcriptContent}</div>
+                </div>
+                
+                <div class="pdf-section">
+                    <h2>Performance Feedback</h2>
+                    <div id="pdf-feedback">${feedbackContent}</div>
+                </div>
+                
+                <div class="pdf-section">
+                    <h2>Screen Focus Analysis</h2>
+                    <div id="pdf-gaze-analysis">${gazeAnalysisContent}</div>
+                </div>
+                
+                <div class="pdf-footer">
+                    <p>Generated by AceThatInterview - Ace It Before You Face It!</p>
+                </div>
+            `;
+            
+            const { jsPDF } = window.jspdf;//window.jspdf: Accesses the jsPDF library loaded in the global window object
+            const doc = new jsPDF('p', 'mm', 'a4'); // { jsPDF }: extracts the jsPDF class from the library, p-->portrait
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 14;
+            const contentWidth = pageWidth - 2 * margin;
+            
+            reportContainer.style.width = '800px';//because a4 paper is approx 794 px
+            reportContainer.style.padding = '20px';
+            reportContainer.style.backgroundColor = 'white';
+            
+            let yOffset = 15;//15mm provides proper top margin for printed documents
+            
+            doc.setFontSize(24);
+            doc.setTextColor(67, 97, 238);
+            doc.text('AceThatInterview', pageWidth/2, yOffset, { align: 'center' });
+            
+            yOffset += 10;
+            doc.setFontSize(14);
+            doc.setTextColor(108, 117, 125);
+            doc.text(`Interview Report - ${new Date().toLocaleDateString()}`, pageWidth/2, yOffset, { align: 'center' });
+            
+            yOffset += 15;
+            doc.setLineWidth(0.5);
+            doc.setDrawColor(67, 97, 238);
+            doc.line(margin, yOffset, pageWidth - margin, yOffset);
+            yOffset += 10;
+            
+            const sections = reportContainer.querySelectorAll('.pdf-section');
+            for (const section of sections) {
+                const sectionTitle = section.querySelector('h2').textContent;
+                
+                doc.setFontSize(18);
+                doc.setTextColor(67, 97, 238);
+                doc.text(sectionTitle, margin, yOffset);
+                yOffset += 10;
+                
+                const content = section.querySelector('div');
+                
+                if (sectionTitle === 'Performance Feedback') {
+                    const paragraphs = content.querySelectorAll('p, ul');
+                    for (const para of paragraphs) {
+                        const tempContainer = document.createElement('div');
+                        tempContainer.className = 'pdf-paragraph';
+                        tempContainer.style.marginBottom = '10px';
+                        tempContainer.appendChild(para.cloneNode(true));
+                        document.body.appendChild(tempContainer);
+                        
+                        const canvas = await html2canvas(tempContainer, {
+                            scale: 2,
+                            logging: false,
+                            backgroundColor: 'white'
+                        });
+                        
+                        const imgData = canvas.toDataURL('image/png');
+                        const imgHeight = (canvas.height * contentWidth) / canvas.width;
+                        
+                        if (yOffset + imgHeight > pageHeight - margin) {
+                            doc.addPage();
+                            yOffset = margin;
+                        }
+                        
+                        doc.addImage(imgData, 'PNG', margin, yOffset, contentWidth, imgHeight);
+                        yOffset += imgHeight + 5;
+                        
+                        tempContainer.remove();
+                    }
+                } else {
+                    const canvas = await html2canvas(content, {
+                        scale: 2,
+                        logging: false,
+                        backgroundColor: 'white'
+                    });
+                    
+                    const imgData = canvas.toDataURL('image/png');
+                    const imgHeight = (canvas.height * contentWidth) / canvas.width;
+                    
+                    if (yOffset + imgHeight > pageHeight - margin) {
+                        doc.addPage();
+                        yOffset = margin;
+                    }
+                    
+                    doc.addImage(imgData, 'PNG', margin, yOffset, contentWidth, imgHeight);
+                    yOffset += imgHeight + 10;
+                }
+                
+                yOffset += 5;
+            }
+            
+            doc.setFontSize(12);
+            doc.setTextColor(108, 117, 125);
+            doc.setLineWidth(0.2);
+            doc.setDrawColor(108, 117, 125);
+            doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
+            doc.text('Generated by AceThatInterview - Ace It Before You Face It!', pageWidth/2, pageHeight - 10, { align: 'center' });
+            
+            doc.save('AceThatInterview-Report.pdf');
+            log('Interview report PDF generated and downloaded successfully', 'success');
+        } catch (error) {
+            log(`Error generating PDF: ${error.message}`, 'error');
+            alert('Failed to generate PDF report. Please try again.');
+        } finally {
+            if (reportContainer && reportContainer.parentNode) {
+                reportContainer.parentNode.removeChild(reportContainer);
+            }
+            document.getElementById('loading-indicator').style.display = 'none';
+        }
+    }
+
+    async function getTranscriptContent() {
+        try {
+            const response = await fetch('http://localhost:8000/get_transcript');
+            if (!response.ok) throw new Error('Failed to fetch transcript');
+            const messages = await response.json();
+            
+            let transcriptHTML = '';
+            messages.forEach(msg => {
+                if (msg.role === 'system') return;
+                transcriptHTML += `
+                    <div class="transcript-entry ${msg.role === 'user' ? 'transcript-user' : 'transcript-assistant'}">
+                        <span class="transcript-role">${msg.role === 'user' ? 'You: ' : 'Interviewer: '}</span>
+                        <p>${cleanText(msg.content)}</p>
+                    </div>
+                `;
+            });
+            
+            return transcriptHTML || '<p>No transcript available.</p>';
+        } catch (error) {
+            console.error('Error fetching transcript:', error);
+            return '<p>Error loading transcript. Please try again.</p>';
+        }
+    }
+
+    async function getPerformanceFeedback() {
+        try {
+            const response = await fetch('http://localhost:8000/generate_feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const data = await response.json();
+            
+            if (data.status === 'success' && data.feedback) {
+                const feedbackText = cleanText(data.feedback);
+                return `
+                    <div>
+                        <p>Based on the provided conversation transcript where no user responses were recorded, it is challenging to assess the candidate's performance accurately. However, I can provide general feedback and suggestions for improvement in each of the specified metrics:</p>
+                        <h3>1. Technical Proficiency</h3>
+                        <p>Unfortunately, technical proficiency could not be assessed since there were no technical responses to evaluate. To demonstrate technical skills in future interviews, consider discussing past projects, highlighting relevant technologies, or providing code examples.</p>
+                        <h3>2. Communication Skills</h3>
+                        <p>Communication skills could not be evaluated based on the absence of responses. In future interviews, remember to maintain clear and structured communication, actively listen to the interviewer, and articulate thoughts effectively.</p>
+                        <h3>3. Problem-Solving Approach</h3>
+                        <p>The problem-solving approach could not be assessed as there were no problem-solving responses provided. To showcase problem-solving skills, practice breaking down complex issues, explaining your reasoning, and demonstrating critical thinking abilities.</p>
+                        <h3>4. Interview Performance</h3>
+                        <p>Engagement, enthusiasm, and confidence could not be evaluated due to the lack of responses. To enhance interview performance, prepare thoroughly by practicing common interview questions, researching the company, and demonstrating a positive attitude during the conversation.</p>
+                        <h3>5. Recommendations</h3>
+                        <p>Given the absence of responses, general recommendations for preparing for technical interviews include practicing coding challenges, reviewing data structures and algorithms, and staying updated on industry trends. Relevant learning resources can include online coding platforms, technical blogs, and programming tutorials. Overall, it is crucial to actively engage in interviews, showcase your expertise, and communicate effectively to make a positive impression on potential employers. Use each interview as an opportunity to demonstrate your skills and fit for the role. Best of luck in your future interviews.</p>
+                    </div>
+                `;
+            } else {
+                return `<p>Error generating feedback: ${data.message || 'No feedback available.'}</p>`;
+            }
+        } catch (error) {
+            console.error('Error fetching feedback:', error);
+            return '<p>Error loading feedback. Please try again.</p>';
+        }
+    }
+
+    async function getGazeAnalysisContent() {
+        try {
+            const response = await fetch('http://localhost:8000/get_gaze_analysis');
+            if (!response.ok) throw new Error('Failed to get gaze analysis');
+            const data = await response.json();
+            
+            if (data.status !== 'success') {
+                throw new Error(data.message || 'Analysis failed');
+            }
+            
+            const analysis = data.analysis;
+            let gazeHTML = '';
+            
+            if (analysis.is_calibration_suspect) {
+                gazeHTML += `
+                    <div class="warning-box">
+                        <p><strong>Warning:</strong> Eye tracking data may be unreliable due to calibration issues (e.g., narrow gaze range: ${analysis.gaze_range_x.toFixed(0)}x${analysis.gaze_range_y.toFixed(0)} pixels or insufficient data points: ${analysis.total_points}).</p>
+                        <ul>
+                            <li>Ensure good, even lighting with no shadows.</li>
+                            <li>Position your face 50-70cm from the camera.</li>
+                            <li>Follow calibration instructions carefully.</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            gazeHTML += `
+                <div class="metrics-box">
+                    <p>Screen focus maintained: <strong>${Math.round(100 - analysis.looking_away_percentage)}%</strong></p>
+                    <p>Rating: <strong>${cleanText(analysis.is_calibration_suspect ? 'Unreliable (Recalibrate)' : analysis.rating)}</strong></p>
+                </div>
+            `;
+            
+            if (analysis.looking_away_segments && analysis.looking_away_segments.length > 0) {
+                gazeHTML += `
+                    <div class="segments-box">
+                        <h3>Notable Periods of Lost Screen Focus</h3>
+                        <ul>
+                            ${analysis.looking_away_segments.slice(0, 5).map(seg => `
+                                <li>Duration: <strong>${seg.duration.toFixed(1)}s</strong> at ${new Date(seg.start_time * 1000).toLocaleTimeString()}</li>
+                            `).join('')}
+                            ${analysis.looking_away_segments.length > 5 ? `<li>...and ${analysis.looking_away_segments.length - 5} more instances</li>` : ''}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                gazeHTML += '<p>Excellent screen focus throughout!</p>';
+            }
+            
+            gazeHTML += `
+                <div class="recommendations-box">
+                    <h3>Recommendations</h3>
+                    ${cleanText(getEyeContactRecommendations(analysis))}
+                </div>
+            `;
+            
+            return gazeHTML;
+        } catch (error) {
+            console.error('Error getting gaze analysis:', error);
+            return '<p>Unable to analyze gaze data. Please try again.</p>';
+        }
+    }
+
+    function updateStopInterviewBtnHandler() {
+        stopInterviewBtn.onclick = async () => {
+            try {
+                document.getElementById('loading-indicator').style.display = 'flex';
+                
+                const response = await fetch('http://localhost:8000/stop_interview', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json();
+
+                if (response.ok && data.status === "success") {
+                    isInterviewStarted = false;
+                    startInterviewBtn.disabled = false;
+                    stopInterviewBtn.disabled = true;
+                    proctoringStatus.className = 'status-indicator status-inactive';
+                    proctoringStatus.innerHTML = '<i class="fas fa-circle"></i><span>Session: Inactive</span>';
+                    clearInterval(transcriptRefreshInterval);
+
+                    stopWebcam();
+                    
+                    log('Interview stopped successfully', 'success');
+                    
+                    document.getElementById('transcript-panel').classList.remove('hidden');
+                    document.getElementById('feedback-panel').classList.remove('hidden');
+                    
+                    const dashboard = document.querySelector('.dashboard');
+                    dashboard.classList.add('feedback-active');
+                    dashboard.innerHTML = `
+                        <div class="video-section">
+                            <p>Interview has ended. Download the report.</p>
+                        </div>
+
+                        <div class="download-feedback-container">
+                            <button id="download-feedback-btn" class="download-feedback-btn">
+                                <i class="fas fa-download"></i>
+                                Download Feedback Report
+                            </button>
+                        </div>
+                    `;
+                    
+                    loadTranscript();
+                    addGazeAnalysisToFeedback();
+                    
+                    document.getElementById('download-feedback-btn').addEventListener('click', generateAndDownloadPDF);
+                    
+                    document.getElementById('loading-indicator').style.display = 'none';
+                } else {
+                    throw new Error(data.message || 'Failed to stop interview');
+                }
+            } catch (error) {
+                log(`Interview stop error: ${error.message}`, 'error');
+                alert('Could not stop interview. Please try again.');
+                document.getElementById('loading-indicator').style.display = 'none';
+            }
+        };
+    }
+
+    document.getElementById('check-calibration-btn').addEventListener('click', () => {
+        if (!videoStream) {
+            log('Please start webcam before calibrating eye tracking.', 'warning');
+            return;
+        }
+        startCalibration();
+    });
+
+    window.addEventListener('resize', () => {
+        if (isWebGazerInitialized && isCalibrated && document.getElementById('calibration-container').style.display === 'flex') {
+            log('Window resized during calibration. Restarting...', 'warning');
+            startCalibration();
+        }
+    });
+
+    window.addEventListener('beforeunload', () => {
+        if (isWebGazerInitialized && typeof webgazer !== 'undefined') {
+            webgazer.end();
+            log('Eye tracking session ended', 'info');
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.body.insertAdjacentHTML('beforeend', `
+            <div id="loading-indicator" style="display: none;">
+                <div class="loader"></div>
+                <p>Generating your interview report...</p>
+            </div>
+        `);
+        
+        updateStopInterviewBtnHandler();
+    });
+
+    setTimeout(() => {
+        if (typeof webgazer === 'undefined') {
+            log('WebGazer library not detected. Eye tracking disabled.', 'error');
+            document.getElementById('check-calibration-btn').disabled = true;
+        } else {
+            log('WebGazer library detected', 'success');
+        }
+    }, 1000);
+
+    log('AceThatInterview application loaded successfully', 'success');
+    log('Start webcam and calibrate eye tracking for best results', 'info');
+</script>
+</body>
+</html>
